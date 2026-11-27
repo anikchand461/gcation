@@ -500,7 +500,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th.
 .course-info{padding:36px}
 .price{font-family:"Plus Jakarta Sans",sans-serif;font-size:2.4rem;font-weight:800;margin:14px 0 4px;letter-spacing:-1px}.price small{font-family:Inter,sans-serif;font-size:.9rem;color:var(--muted);font-weight:500;letter-spacing:0}
 .features{list-style:none;padding:0;margin:20px 0;display:grid;gap:12px;color:var(--ink-2)}.features li{display:flex;gap:10px;align-items:center}.features .icon{color:var(--green)}
-.founder-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;max-width:760px;margin:auto}
+.founder-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1080px;margin:auto}
 .founder{padding:28px;text-align:center}
 .avatar{width:72px;height:72px;margin:0 auto 14px;border-radius:22px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:1.5rem;font-weight:900;box-shadow:0 10px 24px rgba(124,58,237,.3)}
 .founder h3{margin:4px 0}.founder p{margin:0;color:var(--muted);font-size:.9rem}
