@@ -34,10 +34,17 @@ func Open(link string) error {
 // openDotPackages are the application IDs of dot!'s Android phone and tablet apps.
 var dotPackages = []string{"app.dot.mobile", "app.dot.tablet"}
 
+// dotActivity is the launcher activity in every gogio Android app, including dot!.
+const dotActivity = "org.gioui.GioActivity"
+
 // OpenDot opens the installed dot! app when present, otherwise opens web in the browser.
 func OpenDot(web string) error {
 	for _, pkg := range dotPackages {
-		if err := launchPackage(pkg); err == nil {
+		if err := launchPackage(pkg, dotActivity); err == nil {
+			return nil
+		}
+		// Fall back to the launcher intent in case dot! changes its activity name.
+		if err := launchPackage(pkg, ""); err == nil {
 			return nil
 		}
 	}
@@ -45,7 +52,9 @@ func OpenDot(web string) error {
 }
 
 // launchPackage starts an app's launcher activity; it fails when the package is not installed.
-func launchPackage(pkg string) error {
+// An activity name launches that component directly, which also works on Android 11+ before
+// the package is visible to this app.
+func launchPackage(pkg, activity string) error {
 	return jni.Do(jni.JVMFor(app.JavaVM()), func(env jni.Env) error {
 		intentClass := jni.FindClass(env, "android/content/Intent")
 		newIntent := jni.GetMethodID(env, intentClass, "<init>", "()V")
@@ -61,9 +70,17 @@ func launchPackage(pkg string) error {
 		if _, err := jni.CallObjectMethod(env, intent, addCategory, jni.Value(jni.JavaString(env, "android.intent.category.LAUNCHER"))); err != nil {
 			return err
 		}
-		setPackage := jni.GetMethodID(env, intentClass, "setPackage", "(Ljava/lang/String;)Landroid/content/Intent;")
-		if _, err := jni.CallObjectMethod(env, intent, setPackage, jni.Value(jni.JavaString(env, pkg))); err != nil {
-			return err
+		if activity != "" {
+			setClassName := jni.GetMethodID(env, intentClass, "setClassName", "(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;")
+			if _, err := jni.CallObjectMethod(env, intent, setClassName,
+				jni.Value(jni.JavaString(env, pkg)), jni.Value(jni.JavaString(env, activity))); err != nil {
+				return err
+			}
+		} else {
+			setPackage := jni.GetMethodID(env, intentClass, "setPackage", "(Ljava/lang/String;)Landroid/content/Intent;")
+			if _, err := jni.CallObjectMethod(env, intent, setPackage, jni.Value(jni.JavaString(env, pkg))); err != nil {
+				return err
+			}
 		}
 		addFlags := jni.GetMethodID(env, intentClass, "addFlags", "(I)Landroid/content/Intent;")
 		if _, err := jni.CallObjectMethod(env, intent, addFlags, jni.Value(flagActivityNewTask)); err != nil {

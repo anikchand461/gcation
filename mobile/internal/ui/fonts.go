@@ -11,14 +11,21 @@ import (
 // Inter (the website's font, SIL Open Font License) in the weights the app uses.
 // It includes the ₹ sign in every weight, which the Go fonts lack.
 //
+// Noto Color Emoji (also SIL Open Font License) supplies the emoji glyphs as
+// embedded bitmap images; Gio's shaper draws those through text.Shaper.Bitmaps.
+//
 //go:embed assets/fonts/*.ttf
 var fontFiles embed.FS
 
-const appTypeface font.Typeface = "Inter"
+const (
+	appTypeface   font.Typeface = "Inter"
+	emojiTypeface font.Typeface = "Noto Color Emoji"
+)
 
-// fontCollection returns Inter first, with the Go fonts as a fallback.
+// fontCollection returns Inter first, then Noto Color Emoji (before the fallback Go
+// fonts so emoji don't fall into a missing-glyph box), then the Go fonts.
 func fontCollection() []font.FontFace {
-	var faces []font.FontFace
+	var inter, emoji, other []font.FontFace
 	entries, _ := fontFiles.ReadDir("assets/fonts")
 	for _, e := range entries {
 		data, err := fontFiles.ReadFile("assets/fonts/" + e.Name())
@@ -29,7 +36,18 @@ func fontCollection() []font.FontFace {
 		if err != nil {
 			continue
 		}
-		faces = append(faces, parsed...)
+		for _, face := range parsed {
+			switch face.Font.Typeface {
+			case appTypeface:
+				inter = append(inter, face)
+			case emojiTypeface:
+				emoji = append(emoji, face)
+			default:
+				other = append(other, face)
+			}
+		}
 	}
+	faces := append(inter, emoji...)
+	faces = append(faces, other...)
 	return append(faces, gofont.Collection()...)
 }

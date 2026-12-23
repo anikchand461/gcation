@@ -41,7 +41,7 @@ func TestLatestResolvesAPKFromWebsite(t *testing.T) {
 			return
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{
-			"version": "1.0.8.13",
+			"version": "9.9.9.9",
 			"apk":     "gcation.apk",
 			"size":    len(apk),
 			"sha256":  hex.EncodeToString(sum[:]),
@@ -53,14 +53,14 @@ func TestLatestResolvesAPKFromWebsite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rel.Version != "1.0.8.13" {
+	if rel.Version != "9.9.9.9" {
 		t.Fatalf("version = %q", rel.Version)
 	}
 	if want := srv.URL + "/downloads/gcation.apk"; rel.URL != want {
 		t.Fatalf("URL = %q, want %q", rel.URL, want)
 	}
-	if !Newer(rel.Version, Version) {
-		t.Fatalf("%q should be newer than %q", rel.Version, Version)
+	if !Newer(rel.Version, "1.0.0.1") {
+		t.Fatalf("%q should be newer than %q", rel.Version, "1.0.0.1")
 	}
 }
 

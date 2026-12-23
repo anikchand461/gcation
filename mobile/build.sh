@@ -14,7 +14,7 @@ if [[ -z "${JAVA_HOME:-}" && -d /opt/homebrew/opt/openjdk@21 ]]; then
   export JAVA_HOME=/opt/homebrew/opt/openjdk@21
 fi
 
-VERSION="${VERSION:-1.0.7.12}"
+VERSION="${VERSION:-1.0.8.13}"
 ARCH="${ARCH:-arm64,arm}"
 LDFLAGS="-X gcation/mobile/internal/update.Version=$VERSION"
 if [[ -n "${API:-}" ]]; then
@@ -36,7 +36,8 @@ mkdir -p build/installer-classes
 (cd tools/gogio && go build -o ../../build/gogio .)
 
 args=(-target android -arch "$ARCH" -appid in.gcation.app -name "G-CATION"
-  -version "$VERSION" -minsdk 24 -targetsdk 35 -icon appicon.png -o build/gcation.apk)
+  -version "$VERSION" -minsdk 24 -targetsdk 35 -icon appicon.png
+  -queries "app.dot.mobile,app.dot.tablet" -o build/gcation.apk)
 if [[ -n "$LDFLAGS" ]]; then
   args+=(-ldflags "$LDFLAGS")
 fi

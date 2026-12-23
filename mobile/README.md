@@ -39,11 +39,11 @@ The backend address is set at build time with `API`. When running on a computer
 The app checks the website's `downloads/version.json` for a newer version once when the app
 opens, again automatically every 3 days while it stays open, and whenever someone taps **Check
 update** on Profile. When one is available, Profile offers to download its APK from the G-CATION
-website and hand it to Android's installer. `VERSION` defaults to `1.0.7.12`; bump it for each
+website and hand it to Android's installer. `VERSION` defaults to `1.0.8.13`; bump it for each
 release:
 
 ```bash
-VERSION=1.0.8.13 ./build.sh
+VERSION=1.0.9.14 ./build.sh
 ```
 
 Live-backend builds also copy the APK to `frontend/downloads/gcation.apk` and write
@@ -71,5 +71,6 @@ SHOTS_DIR=/tmp/shots go test ./internal/ui/    # also saves PNG screenshots
 
 ## Licences
 
-The app uses the Inter font, which is licensed under the SIL Open Font License
-(`internal/ui/assets/fonts/OFL.txt`).
+The app uses the Inter font (`internal/ui/assets/fonts/OFL.txt`) and Noto Color Emoji
+(`internal/ui/assets/fonts/NotoColorEmoji-OFL.txt`), both licensed under the SIL Open Font
+License.

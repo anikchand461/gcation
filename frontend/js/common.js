@@ -133,6 +133,7 @@ function supportPhones(adminPhone) {
 // Phones open their mail app with mailto:. Computers often have no mail app set up, so they
 // open Gmail's compose page in a new tab instead.
 const IS_PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
 function mailHref(subject = '', body = '') {
   return IS_PHONE
     ? `mailto:${HELP_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
@@ -153,7 +154,15 @@ function openDotWebsite() {
   if (w) w.opener = null;
   else window.location.href = DOT_WEBSITE;
 }
+// Android dot! doesn't register dot://, so launch its activity directly with an Android
+// intent link, falling back to the dot! website when the app is not installed.
+function openDotAndroid() {
+  const pkg = /Mobile/i.test(navigator.userAgent) ? 'app.dot.mobile' : 'app.dot.tablet';
+  const fallback = encodeURIComponent(DOT_WEBSITE);
+  window.location.href = `intent:#Intent;component=${pkg}/org.gioui.GioActivity;S.browser_fallback_url=${fallback};end`;
+}
 function openDot() {
+  if (IS_ANDROID) { openDotAndroid(); return; }
   if (IS_PHONE) { openDotWebsite(); return; }
   let settled = false;
   const frame = document.createElement('iframe');
