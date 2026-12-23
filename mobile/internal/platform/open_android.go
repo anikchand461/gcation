@@ -31,6 +31,50 @@ func Open(link string) error {
 	return start("android.intent.action.VIEW", link, nil)
 }
 
+// openDotPackages are the application IDs of dot!'s Android phone and tablet apps.
+var dotPackages = []string{"app.dot.mobile", "app.dot.tablet"}
+
+// OpenDot opens the installed dot! app when present, otherwise opens web in the browser.
+func OpenDot(web string) error {
+	for _, pkg := range dotPackages {
+		if err := launchPackage(pkg); err == nil {
+			return nil
+		}
+	}
+	return Open(web)
+}
+
+// launchPackage starts an app's launcher activity; it fails when the package is not installed.
+func launchPackage(pkg string) error {
+	return jni.Do(jni.JVMFor(app.JavaVM()), func(env jni.Env) error {
+		intentClass := jni.FindClass(env, "android/content/Intent")
+		newIntent := jni.GetMethodID(env, intentClass, "<init>", "()V")
+		intent, err := jni.NewObject(env, intentClass, newIntent)
+		if err != nil {
+			return err
+		}
+		setAction := jni.GetMethodID(env, intentClass, "setAction", "(Ljava/lang/String;)Landroid/content/Intent;")
+		if _, err := jni.CallObjectMethod(env, intent, setAction, jni.Value(jni.JavaString(env, "android.intent.action.MAIN"))); err != nil {
+			return err
+		}
+		addCategory := jni.GetMethodID(env, intentClass, "addCategory", "(Ljava/lang/String;)Landroid/content/Intent;")
+		if _, err := jni.CallObjectMethod(env, intent, addCategory, jni.Value(jni.JavaString(env, "android.intent.category.LAUNCHER"))); err != nil {
+			return err
+		}
+		setPackage := jni.GetMethodID(env, intentClass, "setPackage", "(Ljava/lang/String;)Landroid/content/Intent;")
+		if _, err := jni.CallObjectMethod(env, intent, setPackage, jni.Value(jni.JavaString(env, pkg))); err != nil {
+			return err
+		}
+		addFlags := jni.GetMethodID(env, intentClass, "addFlags", "(I)Landroid/content/Intent;")
+		if _, err := jni.CallObjectMethod(env, intent, addFlags, jni.Value(flagActivityNewTask)); err != nil {
+			return err
+		}
+		ctx := jni.Object(app.AppContext())
+		startActivity := jni.GetMethodID(env, jni.GetObjectClass(env, ctx), "startActivity", "(Landroid/content/Intent;)V")
+		return jni.CallVoidMethod(env, ctx, startActivity, jni.Value(intent))
+	})
+}
+
 // compose opens an email app (ACTION_SENDTO). Gmail and most mail apps read the address,
 // subject and body from the intent extras, so they are sent there as well as in the link.
 func compose(link string) error {

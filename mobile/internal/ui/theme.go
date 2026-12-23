@@ -220,6 +220,37 @@ func (t *Theme) money(gtx C, v float64, o textOpt) D {
 	)
 }
 
+// struckMoney draws an amount with a line through it, for the recommended price.
+func (t *Theme) struckMoney(gtx C, v float64, o textOpt) D {
+	m := op.Record(gtx.Ops)
+	dims := t.money(gtx, v, o)
+	call := m.Stop()
+	call.Add(gtx.Ops)
+	line := o.color
+	if line.A == 0 {
+		line = t.P.Ink
+	}
+	y := dims.Size.Y / 2
+	th := max(gtx.Dp(1), 1)
+	defer clip.Rect(image.Rect(0, y-th, dims.Size.X, y+th)).Push(gtx.Ops).Pop()
+	paint.ColorOp{Color: line}.Add(gtx.Ops)
+	paint.PaintOp{}.Add(gtx.Ops)
+	return dims
+}
+
+// priceTag draws the sell price, with the recommended price struck through before it when higher.
+func (t *Theme) priceTag(gtx C, price, recommended float64, o textOpt) D {
+	if recommended <= price {
+		return t.money(gtx, price, o)
+	}
+	old := textOpt{size: o.size * 3 / 4, color: t.P.Muted, weight: font.Medium}
+	return layout.Flex{Alignment: layout.Baseline}.Layout(gtx,
+		layout.Rigid(func(gtx C) D { return t.struckMoney(gtx, recommended, old) }),
+		layout.Rigid(func(gtx C) D { return hspace(6)(gtx) }),
+		layout.Rigid(func(gtx C) D { return t.money(gtx, price, o) }),
+	)
+}
+
 func (t *Theme) title(gtx C, s string, size unit.Sp) D {
 	return t.label(gtx, s, textOpt{size: size, weight: font.Bold})
 }

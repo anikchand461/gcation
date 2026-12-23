@@ -99,6 +99,8 @@ CREATE TABLE IF NOT EXISTS admin_account (
 ALTER TABLE courses ADD COLUMN IF NOT EXISTS thumbnail BYTEA;
 -- Course highlights written by the admin, one per line (shown as a checklist).
 ALTER TABLE courses ADD COLUMN IF NOT EXISTS features TEXT NOT NULL DEFAULT '';
+-- Optional original price shown crossed out next to the sell price (0 = none).
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS recommended_price NUMERIC(12, 2) NOT NULL DEFAULT 0;
 ALTER TABLE courses ADD COLUMN IF NOT EXISTS thumbnail_type TEXT NOT NULL DEFAULT '';
 ALTER TABLE courses ADD COLUMN IF NOT EXISTS thumbnail_updated_at BIGINT NOT NULL DEFAULT 0;
 

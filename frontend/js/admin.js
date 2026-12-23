@@ -885,9 +885,10 @@ function courseFields(c = {}) {
       <textarea name="features" maxlength="1500" placeholder="Live online classes&#10;Weekly speaking practice&#10;Certificate on completion">${esc(c.features)}</textarea>
       <small>Shown as a checklist on the website and to students. Leave empty to show none.</small></div>
     <div class="row2">
-      <div class="field"><label>Price (₹)</label><input name="price" type="number" min="0" step="0.01" required value="${c.price != null ? Number(c.price) : ''}"></div>
-      <div class="field"><label>Default access period (days)</label><input name="default_days" type="number" min="1" max="3650" required value="${c.default_days ?? 365}"></div>
+      <div class="field"><label>Recommended price (₹) <span class="faint">(optional)</span></label><input name="recommended_price" type="number" min="0" step="0.01" placeholder="e.g. 4999" value="${c.recommended_price ? Number(c.recommended_price) : ''}"><small>Shown crossed out next to the sell price.</small></div>
+      <div class="field"><label>Sell price (₹)</label><input name="price" type="number" min="0" step="0.01" required value="${c.price != null ? Number(c.price) : ''}"><small>The amount students actually pay.</small></div>
     </div>
+    <div class="field"><label>Default access period (days)</label><input name="default_days" type="number" min="1" max="3650" required value="${c.default_days ?? 365}"></div>
     <div class="field"><label>Permanent classroom link <span class="faint">(optional)</span></label>
       <input name="classroom_link" maxlength="500" placeholder="https://meet.google.com/…" value="${esc(c.classroom_link)}">
       <small>Shows as an "Open classroom" button for paid students. For one-off links, use Updates.</small></div>
@@ -900,20 +901,21 @@ function courseFields(c = {}) {
 
 function readCourse(f) {
   return {
-    title: f.title.value, description: f.description.value, features: f.features.value, price: Number(f.price.value),
+    title: f.title.value, description: f.description.value, features: f.features.value,
+    recommended_price: Number(f.recommended_price.value || 0), price: Number(f.price.value),
     default_days: Number(f.default_days.value), classroom_link: f.classroom_link.value, is_active: f.is_active.value === '1',
     referral_required: f.referral_required.value === '1',
   };
 }
 
 async function viewCourses() {
-  setView(head('Settings', 'Courses', 'Thumbnail, price, access period and classroom link for each course.') + skeleton(360));
+  setView(head('Settings', 'Courses', 'Thumbnail, prices, access period and classroom link for each course.') + skeleton(360));
   courses = await guarded(() => api('/api/admin/courses'));
   setView(`
-    ${head('Settings', 'Courses', 'Thumbnail, price, access period and classroom link for each course.')}
+    ${head('Settings', 'Courses', 'Thumbnail, prices, access period and classroom link for each course.')}
     <div class="stack">
       ${courses.map(c => `<details class="fold card" style="padding:0" ${courses.length === 1 ? 'open' : ''}>
-        <summary><span class="row" style="gap:10px">${c.has_thumbnail ? `<img src="${thumbUrl(c)}" alt="" style="width:34px;height:34px;border-radius:9px;object-fit:cover">` : icon('book')} ${esc(c.title)} <span class="muted small" style="font-weight:600">${rupees(c.price)} · ${c.default_days} days</span>
+        <summary><span class="row" style="gap:10px">${c.has_thumbnail ? `<img src="${thumbUrl(c)}" alt="" style="width:34px;height:34px;border-radius:9px;object-fit:cover">` : icon('book')} ${esc(c.title)} <span class="muted small" style="font-weight:600">${oldPriceTag(c)}${rupees(c.price)} · ${c.default_days} days</span>
           ${c.is_active ? badge('active', 'Open') : badge('none', 'Hidden')}${c.referral_required ? ' ' + badge('info', 'Referral required') : ''}</span></summary>
         <div class="fold-body">
           ${c.is_active ? '' : `<div class="notice warn" style="margin-bottom:6px;align-items:center">${icon('eyeOff')}<div style="flex:1">This course is <b>hidden</b>. It is not on the website and new students cannot enroll. Students who already paid keep their access.</div>
@@ -1025,7 +1027,8 @@ async function setCourseVisible(c, show = !c.is_active, ask = true) {
     confirmText: 'Hide course',
   })) return;
   await guarded(() => api(`/api/admin/courses/${c.id}`, { method: 'PUT', body: {
-    title: c.title, description: c.description, features: c.features, price: Number(c.price), default_days: c.default_days,
+    title: c.title, description: c.description, features: c.features, price: Number(c.price),
+    recommended_price: Number(c.recommended_price || 0), default_days: c.default_days,
     classroom_link: c.classroom_link, is_active: show, referral_required: c.referral_required,
   }}));
   showToast(show ? 'Course is visible on the website again.' : 'Course hidden from the website.', 'success');

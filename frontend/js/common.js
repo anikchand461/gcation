@@ -111,6 +111,12 @@ function rupees(n) {
   return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 }
 
+// Crossed-out recommended price, shown only when it is set above the sell price.
+function oldPriceTag(c) {
+  const mrp = Number(c.recommended_price || 0);
+  return mrp > Number(c.price || 0) ? `<s class="price-old">${rupees(mrp)}</s>` : '';
+}
+
 function initials(name) {
   return String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 }
@@ -137,6 +143,50 @@ const MAIL_TARGET = IS_PHONE ? '' : ' target="_blank" rel="noopener"';
 function mailLink(subject = '', body = '') {
   return `<a class="btn outline" href="${esc(mailHref(subject, body))}"${MAIL_TARGET}>${icon('mail')} ${esc(HELP_EMAIL)}</a>`;
 }
+
+// ---------- dot! promo ----------
+// dot! is a separate app from G-CATION. Desktop installs register the dot:// link, so try
+// opening the app first; if it is not installed, open the dot! website instead.
+const DOT_WEBSITE = 'https://trydot.vercel.app/?utm_source=gcation&utm_medium=sidebar&utm_campaign=dot_promo';
+function openDotWebsite() {
+  const w = window.open(DOT_WEBSITE, '_blank');
+  if (w) w.opener = null;
+  else window.location.href = DOT_WEBSITE;
+}
+function openDot() {
+  if (IS_PHONE) { openDotWebsite(); return; }
+  let settled = false;
+  const frame = document.createElement('iframe');
+  frame.style.display = 'none';
+  frame.src = 'dot://';
+  const cleanup = () => {
+    clearTimeout(timer);
+    window.removeEventListener('blur', launched);
+    document.removeEventListener('visibilitychange', onVisibility);
+    setTimeout(() => frame.remove(), 300);
+  };
+  const launched = () => {
+    if (settled) return;
+    settled = true;
+    cleanup();
+  };
+  const onVisibility = () => { if (document.hidden) launched(); };
+  window.addEventListener('blur', launched);
+  document.addEventListener('visibilitychange', onVisibility);
+  document.body.appendChild(frame);
+  const timer = setTimeout(() => {
+    if (settled) return;
+    settled = true;
+    cleanup();
+    openDotWebsite();
+  }, 2000);
+}
+document.addEventListener('click', e => {
+  const link = e.target && e.target.closest ? e.target.closest('[data-dot-open]') : null;
+  if (!link) return;
+  e.preventDefault();
+  openDot();
+});
 
 // Phone helpers: tel: link and WhatsApp link (assumes India when no country code).
 function telHref(phone) { return 'tel:' + String(phone).replace(/[^\d+]/g, ''); }

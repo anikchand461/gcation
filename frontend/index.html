@@ -23,6 +23,7 @@
     <button class="icon-btn theme-btn hide-xs" type="button" data-theme-toggle></button>
     <a class="btn ghost sm hide-sm" href="admin-login.html" id="adminBtn"></a>
     <a class="btn outline sm hide-sm" href="management-login.html" id="mgmtBtn"></a>
+    <a class="btn soft sm dl-btn" href="downloads/gcation.apk" download data-icon="android" aria-label="Download the Android app" title="Download the Android app"><span class="dl-label">Download</span></a>
     <a class="btn primary sm" href="login.html#register">Enroll now</a>
     <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"></button>
   </div>
@@ -110,6 +111,32 @@
   </div>
 </div></section>
 
+<section class="section dot-section" id="dot"><div class="wrap">
+  <div class="dot-promo reveal">
+    <div class="dot-copy">
+      <span class="kicker">Also from us</span>
+      <div class="dot-brand">
+        <img src="assets/dot-logo.png" alt="dot! logo" width="48" height="48">
+        <div><h2>dot!</h2><p>A fast, offline handwriting notebook</p></div>
+      </div>
+      <p class="dot-lead">Write notes with a pen, sketch diagrams, annotate PDFs and keep every notebook as a file you own. dot! runs on Android, Windows, macOS and Linux — no account needed, and works fully offline.</p>
+      <ul class="dot-points">
+        <li><span data-icon="edit"></span>Natural pen pressure with nine pen styles</li>
+        <li><span data-icon="checkList"></span>Templates, tables and Excalidraw-style diagrams</li>
+        <li><span data-icon="download"></span>PDF annotation, export and live study rooms</li>
+      </ul>
+      <div class="app-cta dot-cta">
+        <a class="btn primary lg" href="https://trydot.vercel.app/?utm_source=gcation&utm_medium=homepage&utm_campaign=dot_promo" target="_blank" rel="noopener noreferrer">Explore dot! <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="dot-note">Free and open source · Android, Windows, macOS and Linux · A separate app from G-CATION</p>
+    </div>
+    <a class="dot-shot" href="https://trydot.vercel.app/?utm_source=gcation&utm_medium=homepage&utm_campaign=dot_promo" target="_blank" rel="noopener noreferrer" aria-label="Explore dot! handwriting notebook">
+      <img src="assets/dot-notes.png" alt="Handwritten notes, highlights and diagrams in the dot! app" width="3360" height="2100" loading="lazy">
+      <span class="dot-shot-tag"><img src="assets/dot-logo.png" alt="" width="20" height="20"> See dot! in action ↗</span>
+    </a>
+  </div>
+</div></section>
+
 <section class="section" id="founders" style="padding-top:20px"><div class="wrap">
   <div class="section-head"><span class="kicker">The people behind G-CATION</span><h2>Meet our founders</h2><p class="sub">Building a learning community through practice, guidance and growth.</p></div>
   <div class="founder-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));max-width:720px">
@@ -142,7 +169,7 @@
       </div>
       <nav class="footer-col" aria-label="Explore">
         <h4>Explore</h4>
-        <a href="#courses">Courses</a><a href="#how">How it works</a><a href="#app">Android app</a><a href="#founders">Founders</a><a href="#about">About</a>
+        <a href="#courses">Courses</a><a href="#how">How it works</a><a href="#app">Android app</a><a href="#dot">dot! notebook</a><a href="#founders">Founders</a><a href="#about">About</a>
       </nav>
       <nav class="footer-col" aria-label="Accounts">
         <h4>Accounts</h4>
@@ -219,7 +246,7 @@ api('/api/courses').then(courses => {
         <span class="pill">${esc(durationLabel(c.default_days).toUpperCase())} ACCESS</span>
         <h2 style="font-size:1.6rem;margin:12px 0 6px">${esc(c.title)}</h2>
         <p class="sub" style="margin:0">${esc(c.description)}</p>
-        <div class="price">${rupees(c.price)} <small>/ ${esc(durationLabel(c.default_days))}</small></div>
+        <div class="price">${oldPriceTag(c)}${rupees(c.price)} <small>/ ${esc(durationLabel(c.default_days))}</small></div>
         ${c.features.length ? `<ul class="features">${c.features.map(f => `<li>${icon('checkCircle')} ${esc(f.replace(/^\s*[-•*]\s*/, ''))}</li>`).join('')}</ul>` : '<div style="height:16px"></div>'}
         <a class="btn primary block lg" href="login.html#register">Enroll now</a>
         <p class="tiny muted center" style="margin:10px 0 0">Access starts after the G-CATION team verifies your payment.</p>

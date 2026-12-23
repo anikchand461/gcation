@@ -40,6 +40,23 @@ func (a *App) appBar(gtx C, title string, logo bool, actions ...layout.FlexChild
 	})
 }
 
+// barLogo is a round top-bar button showing an app logo, e.g. the dot! promo.
+func (a *App) barLogo(clk *widget.Clickable, op paint.ImageOp) layout.FlexChild {
+	return layout.Rigid(func(gtx C) D {
+		return clk.Layout(gtx, func(gtx C) D {
+			s := gtx.Dp(44)
+			gtx.Constraints = layout.Exact(image.Pt(s, s))
+			if clk.Pressed() {
+				fillRound(gtx, image.Pt(s, s), 22, a.th.P.Lav)
+			}
+			icon := gtx.Dp(28)
+			return layout.Center.Layout(gtx, func(gtx C) D {
+				return imageBox(gtx, op, image.Pt(icon, icon), 8)
+			})
+		})
+	})
+}
+
 // barIcon is a flat round icon button for the top bar (with an optional red count badge).
 func (a *App) barIcon(clk *widget.Clickable, ic *widget.Icon, count int) layout.FlexChild {
 	return layout.Rigid(func(gtx C) D {

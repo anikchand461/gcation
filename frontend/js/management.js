@@ -78,7 +78,7 @@ function courseCard(c) {
     <h3>${esc(c.title)}</h3>
     ${c.description ? `<p class="desc">${esc(c.description)}</p>` : ''}
     ${c.features.length ? `<ul class="mini-features">${c.features.slice(0, 4).map(f => `<li>${icon('check')} ${esc(f)}</li>`).join('')}</ul>` : ''}
-    <div class="foot"><div class="small"><span class="price-tag">${rupees(c.price)}</span> <small class="muted">/ ${durationLabel(c.default_days)}</small></div></div>
+    <div class="foot"><div class="small">${oldPriceTag(c)}<span class="price-tag">${rupees(c.price)}</span> <small class="muted">/ ${durationLabel(c.default_days)}</small></div></div>
   </article>`;
 }
 

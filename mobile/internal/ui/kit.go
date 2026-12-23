@@ -101,12 +101,13 @@ const (
 )
 
 type btnOpt struct {
-	kind  btnKind
-	icon  *widget.Icon
-	logo  func(gtx C, size unit.Dp, c color.NRGBA) D // drawn instead of icon, e.g. githubMark
-	full  bool
-	small bool
-	busy  bool
+	kind      btnKind
+	icon      *widget.Icon
+	logo      func(gtx C, size unit.Dp, c color.NRGBA) D // drawn instead of icon, e.g. githubMark
+	full      bool
+	small     bool
+	busy      bool
+	busyLabel string // shown while busy instead of "Please wait…"
 }
 
 func (t *Theme) button(gtx C, clk *widget.Clickable, label string, o btnOpt) D {
@@ -145,6 +146,9 @@ func (t *Theme) button(gtx C, clk *widget.Clickable, label string, o btnOpt) D {
 	}
 	if o.busy {
 		label = "Please wait…"
+		if o.busyLabel != "" {
+			label = o.busyLabel
+		}
 	}
 	return clk.Layout(gtx, func(gtx C) D {
 		if o.full {

@@ -26,7 +26,7 @@ req.Header.Set("Authorization", "Bearer "+token)
 |---|---|---|
 | GET | `/` | Health check. |
 | GET | `/api/contact` | `{contact_phone}`: the support number the admin set (shown in the website footer). |
-| GET | `/api/courses` | Open courses: `id, title, description, features[], price, default_days, has_thumbnail, thumbnail_updated_at`. |
+| GET | `/api/courses` | Open courses: `id, title, description, features[], price, recommended_price, default_days, has_thumbnail, thumbnail_updated_at`. `recommended_price` (0 = none) is the original price shown crossed out above `price`. |
 | GET | `/api/courses/{id}/thumbnail` | Course thumbnail image (when `has_thumbnail`); add `?v={thumbnail_updated_at}`. |
 | GET | `/api/payment-methods/{slot}/image` | Uploaded QR image (`slot` = `primary` or `secondary`). |
 
@@ -129,7 +129,7 @@ All need an admin session. Login: `POST /api/admin/login` with `{username, passw
 | GET | `/api/admin/payment-methods/{slot}/preview.svg` | QR made from the UPI ID. |
 | GET/POST | `/api/admin/announcements` | `{title, message, link_url, link_label, to_management, to_all_students, course_ids[]}`: any mix of the management team, every paid student and the students of some courses (at least one). Older apps may send `course_id` instead. GET adds `audience_label`, `sent_by` (`""` for the admin, else the management member who posted it), `courses` and `audience` counts (`all`, `management`, per course id). |
 | PUT/DELETE | `/api/admin/announcements/{id}` | |
-| GET/POST | `/api/admin/courses` | `{title, description, features, price, default_days, classroom_link, is_active, referral_required}` |
+| GET/POST | `/api/admin/courses` | `{title, description, features, price, recommended_price, default_days, classroom_link, is_active, referral_required}` |
 | PUT | `/api/admin/courses/{id}` | Same body as POST; `features` is the highlights, one per line. Leaving out `referral_required` keeps it. |
 | DELETE | `/api/admin/courses/{id}` | Refused with `409` if the course has payment records (hide it instead). |
 | PUT | `/api/admin/courses/{id}/thumbnail` | `{data}`: base64 PNG/JPEG/WEBP, max 2 MB. |

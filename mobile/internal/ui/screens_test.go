@@ -170,6 +170,9 @@ func testApp(t *testing.T, dark bool) *App {
 	if img, err := png.Decode(bytesReader(logoPNG)); err == nil {
 		a.logo = paint.NewImageOp(img)
 	}
+	if img, err := png.Decode(bytesReader(dotLogoPNG)); err == nil {
+		a.dotLogo = paint.NewImageOp(img)
+	}
 	now := time.Now().Unix()
 	amt := 1499.0
 	course := "Online Spoken English Batch"

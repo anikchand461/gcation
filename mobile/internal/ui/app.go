@@ -35,6 +35,9 @@ import (
 //go:embed assets/logo.png
 var logoPNG []byte
 
+//go:embed assets/dot-logo.png
+var dotLogoPNG []byte
+
 type screen int
 
 const (
@@ -96,9 +99,10 @@ type App struct {
 	toastErr   bool
 	toastUntil time.Time
 
-	imgs map[string]*imgEntry
-	qrs  map[string]paint.ImageOp
-	logo paint.ImageOp
+	imgs    map[string]*imgEntry
+	qrs     map[string]paint.ImageOp
+	logo    paint.ImageOp
+	dotLogo paint.ImageOp
 
 	auth    authState
 	home    homeState
@@ -106,8 +110,13 @@ type App struct {
 	upd     updatesState
 	prof    profileState
 
+	appUpdate     appUpdateState
+	updateCheck   widget.Clickable
+	updateInstall widget.Clickable
+
 	nav      [4]widget.Clickable
 	themeBtn widget.Clickable
+	dotBtn   widget.Clickable
 	navItems []navItem
 	bellBtn  widget.Clickable
 	retryBtn widget.Clickable
@@ -135,8 +144,12 @@ func New(w *app.Window, apiBase, webURL, dataDir string) *App {
 	if img, err := png.Decode(bytes.NewReader(logoPNG)); err == nil {
 		a.logo = paint.NewImageOp(img)
 	}
+	if img, err := png.Decode(bytes.NewReader(dotLogoPNG)); err == nil {
+		a.dotLogo = paint.NewImageOp(img)
+	}
 	a.auth.init()
 	a.prof.init()
+	a.initUpdate()
 	a.intro.start = time.Now()
 	if a.api.AdminLoggedIn() {
 		a.startAdmin()
@@ -310,6 +323,15 @@ func (a *App) open(url string) {
 	}()
 }
 
+// openDot opens the dot! app when it is installed, otherwise its website.
+func (a *App) openDot() {
+	go func() {
+		if err := platform.OpenDot(dotPromoURL); err != nil {
+			a.post(func() { a.toast("No app or browser found to open dot!.", true) })
+		}
+	}()
+}
+
 func (a *App) copyText(gtx C, s, label string) {
 	gtx.Execute(clipboard.WriteCmd{Type: "application/text", Data: io.NopCloser(strings.NewReader(s))})
 	a.toast(label, false)
@@ -425,6 +447,9 @@ func (a *App) Layout(gtx C) D {
 	}
 	a.trackNav()
 	a.handleBack(gtx)
+	if a.dotBtn.Clicked(gtx) {
+		a.openDot()
+	}
 
 	paint.Fill(gtx.Ops, a.th.P.Bg)
 	if a.screen == scrMain && a.admin == nil && a.me != nil {
@@ -432,6 +457,9 @@ func (a *App) Layout(gtx C) D {
 			a.pollUpdates()
 		}
 		gtx.Execute(op.InvalidateCmd{At: a.lastPoll.Add(time.Minute + time.Second)})
+	}
+	if a.screen == scrMain && (a.me != nil || a.mgmt != nil || a.admin != nil) {
+		a.maybeCheckUpdate()
 	}
 
 	switch a.screen {
@@ -644,7 +672,7 @@ func (a *App) layoutMain(gtx C) D {
 					n = a.me.Unread
 				}
 				title := [...]string{"", "Courses", "Updates", "Profile"}[a.tab]
-				return a.appBar(gtx, title, a.tab == tabHome, a.barIcon(&a.themeBtn, ic, 0), a.barIcon(&a.bellBtn, icBell, n))
+				return a.appBar(gtx, title, a.tab == tabHome, a.barLogo(&a.dotBtn, a.dotLogo), a.barIcon(&a.themeBtn, ic, 0), a.barIcon(&a.bellBtn, icBell, n))
 			}),
 			layout.Flexed(1, func(gtx C) D {
 				if a.me == nil {
@@ -662,7 +690,7 @@ func (a *App) layoutMain(gtx C) D {
 			}),
 			layout.Rigid(func(gtx C) D {
 				unread := a.me != nil && a.me.Unread > 0
-				items := []navItem{{icHome, "Home", false}, {icSchool, "Courses", false}, {icMegaphone, "Updates", unread}, {icPerson, "Profile", false}}
+				items := []navItem{{icHome, "Home", false}, {icSchool, "Courses", false}, {icMegaphone, "Updates", unread}, {icPerson, "Profile", a.hasAppUpdate()}}
 				return a.navBar(gtx, items, int(a.tab), a.nav[:])
 			}),
 		)

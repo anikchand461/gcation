@@ -170,7 +170,7 @@ func (a *App) layoutManagement(gtx C) D {
 				if m.me != nil {
 					unread = m.me.Unread
 				}
-				return a.appBar(gtx, title, m.tab == mgmtHome, a.barIcon(&m.theme, themeIcon(a.th.Dark), 0), a.barIcon(&m.bell, icBell, unread))
+				return a.appBar(gtx, title, m.tab == mgmtHome, a.barLogo(&a.dotBtn, a.dotLogo), a.barIcon(&m.theme, themeIcon(a.th.Dark), 0), a.barIcon(&m.bell, icBell, unread))
 			}),
 			layout.Flexed(1, func(gtx C) D {
 				if m.me == nil {
@@ -192,7 +192,7 @@ func (a *App) layoutManagement(gtx C) D {
 			}),
 			layout.Rigid(func(gtx C) D {
 				unread := m.me != nil && m.me.Unread > 0
-				items := []navItem{{icHome, "Home", false}, {icSchool, "Courses", false}, {icMegaphone, "Updates", unread}, {icPerson, "Profile", false}}
+				items := []navItem{{icHome, "Home", false}, {icSchool, "Courses", false}, {icMegaphone, "Updates", unread}, {icPerson, "Profile", a.hasAppUpdate()}}
 				if m.me != nil && m.me.Manager.CanPostUpdates {
 					items = append(items, navItem{icSend, "Post", false})
 				}
@@ -401,7 +401,9 @@ func (a *App) mgmtCourseCard(gtx C, c api.Course) D {
 						layout.Rigid(vspace(10)),
 						layout.Rigid(func(gtx C) D {
 							return layout.Flex{Alignment: layout.Baseline}.Layout(gtx,
-								layout.Rigid(func(gtx C) D { return a.th.money(gtx, c.Price, textOpt{size: 20, weight: font.Black}) }),
+								layout.Rigid(func(gtx C) D {
+									return a.th.priceTag(gtx, c.Price, c.RecommendedPrice, textOpt{size: 20, weight: font.Black})
+								}),
 								layout.Rigid(func(gtx C) D { return a.th.muted(gtx, " / "+durationLabel(c.DefaultDays), 12.5) }),
 							)
 						}),
@@ -479,6 +481,8 @@ func (a *App) mgmtProfilePage(gtx C) D {
 		vspace(6),
 		func(gtx C) D { return a.th.muted(gtx, "Your details and password.", 14) },
 		vspace(16),
+		func(gtx C) D { return a.appUpdateCard(gtx) },
+		vspace(14),
 		func(gtx C) D {
 			return a.th.card(gtx, 18, func(gtx C) D {
 				return layout.Flex{Axis: layout.Vertical}.Layout(gtx,

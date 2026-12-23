@@ -13,14 +13,14 @@ import (
 )
 
 type profileState struct {
-	name, phone, cur, next                        *field
-	mob                                           mobileForm
-	filled                                        bool
-	save, changePw, mail, copyMail, theme, logout widget.Clickable
-	call, copyPhone                               [2]widget.Clickable
-	copyID                                        widget.Clickable
-	savingProfile, savingPw                       bool
-	profileErr, pwErr                             string
+	name, phone, cur, next                             *field
+	mob                                                mobileForm
+	filled                                             bool
+	save, changePw, mail, copyMail, theme, dot, logout widget.Clickable
+	call, copyPhone                                    [2]widget.Clickable
+	copyID                                             widget.Clickable
+	savingProfile, savingPw                            bool
+	profileErr, pwErr                                  string
 }
 
 func (s *profileState) init() {
@@ -51,6 +51,9 @@ func (a *App) layoutProfile(gtx C) D {
 	if s.theme.Clicked(gtx) {
 		a.toggleTheme()
 	}
+	if s.dot.Clicked(gtx) {
+		a.openDot()
+	}
 	if s.logout.Clicked(gtx) {
 		go a.api.Logout()
 		s.filled = false
@@ -79,6 +82,8 @@ func (a *App) layoutProfile(gtx C) D {
 			return a.pageHead(gtx, "PROFILE", "Your account", "Manage your details, receipts and password.")
 		},
 		vspace(16),
+		func(gtx C) D { return a.appUpdateCard(gtx) },
+		vspace(14),
 		// Identity
 		func(gtx C) D {
 			return a.th.card(gtx, 18, func(gtx C) D {
@@ -202,6 +207,11 @@ func (a *App) layoutProfile(gtx C) D {
 		vspace(14),
 		func(gtx C) D {
 			return a.settingRow(gtx, &s.theme, themeIcon(a.th.Dark), themeLabel(a.th.Dark), "Switch the app's colours")
+		},
+		vspace(10),
+		// dot! is a separate app by the same maker; this is only a promo link.
+		func(gtx C) D {
+			return a.settingRow(gtx, &s.dot, icEdit, "Also from us: dot!", "Handwriting notebook — pen notes, PDFs and diagrams")
 		},
 		vspace(16),
 		func(gtx C) D {

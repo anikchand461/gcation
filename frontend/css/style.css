@@ -233,6 +233,14 @@ a.user-card:hover{background:rgba(255,255,255,.12)}
 .user-card b{display:block;font-size:.9rem;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .user-card small{color:rgba(255,255,255,.6);font-size:.76rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .user-card>div{min-width:0;flex:1}
+/* dot! promo (a separate app by the same maker) in the sidebar footer */
+.side-dot{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.12);color:#fff;transition:background .2s,transform .2s,border-color .2s}
+.side-dot:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.22);transform:translateY(-1px)}
+.side-dot img{width:32px;height:32px;border-radius:9px;flex:none;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.side-dot span{min-width:0;display:block}
+.side-dot b{display:block;font-size:.83rem;line-height:1.25;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-dot small{display:block;font-size:.7rem;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .main{min-width:0;display:flex;flex-direction:column}
 .topbar{display:none}
 .content{padding:30px 34px 60px;width:100%;max-width:1180px;margin:0 auto;flex:1}
@@ -277,6 +285,7 @@ a.user-card:hover{background:rgba(255,255,255,.12)}
 .mini-features li{display:flex;gap:8px;align-items:flex-start}.mini-features .icon{color:var(--green);width:16px;height:16px;margin-top:2px}
 .price-tag{font-family:"Plus Jakarta Sans",sans-serif;font-size:1.35rem;font-weight:800;letter-spacing:-.5px}
 .price-tag small{font-family:Inter,sans-serif;font-size:.78rem;color:var(--muted);font-weight:600;letter-spacing:0}
+.price-old{color:var(--muted);text-decoration:line-through;font-size:.78em;font-weight:650;margin-right:6px;white-space:nowrap}
 .progress{height:8px;background:var(--lav);border-radius:99px;overflow:hidden}
 .progress>span{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .8s var(--ease)}
 .hero-card .progress{background:rgba(255,255,255,.18)}.hero-card .progress>span{background:linear-gradient(90deg,#d7b9ff,#fff)}
@@ -468,6 +477,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th.
 .navin{height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .links{display:flex;gap:26px;color:var(--ink-2);font-size:.92rem;font-weight:600}.links a{transition:color .15s}.links a:hover{color:var(--purple)}
 .navbtns{display:flex;gap:8px;align-items:center}
+.dl-btn{display:none}
 .menu-btn{display:none}
 .mobile-menu{position:fixed;top:68px;left:0;right:0;z-index:19;padding:16px;background:var(--panel);backdrop-filter:blur(20px);border-bottom:1px solid var(--line);box-shadow:var(--shadow);transform:translateY(-10px);opacity:0;pointer-events:none;transition:.22s var(--ease)}
 .mobile-menu.show{transform:none;opacity:1;pointer-events:auto}
@@ -511,6 +521,45 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th.
 .cta{position:relative;overflow:hidden;background:var(--grad-dark);color:#fff;border-radius:28px;padding:46px 24px;text-align:center;box-shadow:var(--shadow)}
 .cta:before{content:"";position:absolute;width:500px;height:500px;right:-200px;top:-250px;border-radius:50%;background:radial-gradient(circle,rgba(201,140,255,.45),transparent 65%)}
 .cta>*{position:relative}.cta p{color:#e1d3f2}.cta h2{color:#fff}
+
+/* ---------- dot! promo ---------- */
+.dot-section{padding-top:20px}
+.dot-promo{position:relative;overflow:hidden;display:grid;grid-template-columns:1.02fr .98fr;gap:34px;align-items:center;padding:40px;
+  border-radius:32px;background:linear-gradient(135deg,var(--lav-2),var(--surface) 55%,var(--lav));border:1px solid var(--glass-line);
+  box-shadow:var(--shadow),var(--hl)}
+.dot-promo:before{content:"";position:absolute;width:420px;height:420px;right:-140px;top:-220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,58,237,.18),transparent 65%);pointer-events:none}
+.dot-promo>*{position:relative;z-index:1}
+.dot-promo.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.dot-promo.reveal.in{opacity:1;transform:none}
+.dot-brand{display:flex;align-items:center;gap:13px;margin:10px 0 14px}
+.dot-brand img{width:48px;height:48px;border-radius:13px;box-shadow:0 8px 20px rgba(20,15,46,.18);flex:none}
+.dot-brand h2{margin:0;font-size:1.95rem;line-height:1}
+.dot-brand p{margin:4px 0 0;color:var(--muted);font-size:.84rem;font-weight:650}
+.dot-lead{color:var(--ink-2);line-height:1.7;margin:0;max-width:540px}
+.dot-points{list-style:none;padding:0;margin:18px 0 22px;display:grid;gap:10px}
+.dot-points li{display:flex;align-items:center;gap:11px;color:var(--ink-2);font-weight:650;font-size:.92rem}
+.dot-points li span{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--lav);border:1px solid var(--line);flex:none}
+.dot-points .icon{width:16px;height:16px;color:var(--purple)}
+.dot-cta .btn.outline{background:var(--surface);border-color:var(--line-2);color:var(--purple)}
+.dot-cta .btn.outline:hover{background:var(--lav-2);border-color:var(--accent-line)}
+.dot-note{font-size:.78rem;color:var(--muted);margin:13px 0 0}
+.dot-shot{display:block;position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line-2);background:var(--surface);
+  box-shadow:var(--shadow);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.dot-shot:hover{transform:translateY(-3px);box-shadow:0 28px 70px rgba(30,20,80,.22)}
+.dot-shot>img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+.dot-shot-tag{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:7px;padding:7px 12px 7px 8px;
+  border-radius:99px;background:rgba(20,15,46,.84);color:#fff;font-size:.76rem;font-weight:750;backdrop-filter:blur(8px)}
+.dot-shot-tag img{width:20px;height:20px;border-radius:5px;flex:none}
+@media (max-width:900px){
+  .dot-promo{grid-template-columns:1fr;padding:32px 26px}
+  .dot-shot{order:-1}
+}
+@media (max-width:560px){
+  .dot-promo{padding:26px 18px;border-radius:24px;gap:24px}
+  .dot-brand h2{font-size:1.7rem}
+  .dot-cta .btn{width:100%}
+}
 
 /* ---------- Android app promo ---------- */
 .hero-app{display:inline-flex;align-items:center;gap:12px;margin-top:22px;padding:10px 14px 10px 10px;border-radius:16px;color:#fff;
@@ -690,6 +739,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th.
 }
 @media (max-width:760px){
   .links{display:none}.menu-btn{display:grid}.navbtns .hide-sm{display:none}
+  .dl-btn{display:inline-flex}
   .grid-2,.grid-3,.row2,.radio-cards{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr}
   .founder-grid{grid-template-columns:1fr}
@@ -778,6 +828,11 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th.
   .theme-menu-btn{display:flex}
   .navbtns .btn.sm{padding:8px 11px;font-size:.8rem}
   .menu-btn{width:38px;height:38px}
+}
+@media (max-width:430px){
+  .dl-btn{width:36px;height:36px;padding:8px;gap:0;flex:none}
+  .dl-btn .dl-label{display:none}
+  .dl-btn .icon{width:17px;height:17px}
 }
 
 /* ---------- Phones & touch devices: lighter effects for smooth scrolling ----------

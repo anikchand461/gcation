@@ -52,7 +52,7 @@ def active_course_ids(access: dict[tuple[int, int], dict], student_id: int) -> l
 
 # Every course column except the thumbnail bytes (served separately as an image).
 COURSE_COLUMNS = (
-    "id, title, description, features, price, default_days, classroom_link, is_active, referral_required, "
+    "id, title, description, features, price, recommended_price, default_days, classroom_link, is_active, referral_required, "
     "thumbnail IS NOT NULL AS has_thumbnail, thumbnail_updated_at"
 )
 
@@ -65,7 +65,7 @@ def get_course(db: Connection, course_id: int) -> dict:
 
 
 def public_course(c: dict) -> dict:
-    out = {k: c[k] for k in ("id", "title", "description", "price", "default_days", "referral_required", "has_thumbnail", "thumbnail_updated_at")}
+    out = {k: c[k] for k in ("id", "title", "description", "price", "recommended_price", "default_days", "referral_required", "has_thumbnail", "thumbnail_updated_at")}
     out["features"] = [line.strip() for line in c["features"].splitlines() if line.strip()]
     return out
 

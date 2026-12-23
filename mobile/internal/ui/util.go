@@ -130,8 +130,9 @@ func plural(n int, word string) string {
 
 // Extra help contacts shown to students, next to the admin-set support number.
 const (
-	helpPhone2 = "+91 89726 21425"
-	helpEmail  = "gcationadmin27@gmail.com"
+	helpPhone2  = "+91 89726 21425"
+	helpEmail   = "gcationadmin27@gmail.com"
+	dotPromoURL = "https://trydot.vercel.app/?utm_source=gcation&utm_medium=app&utm_campaign=dot_promo"
 )
 
 // supportPhones lists both support numbers, without blanks or repeats.

@@ -304,10 +304,10 @@ type methodForm struct {
 }
 
 type courseForm struct {
-	id                                         int64
-	title, desc, feats, price, days, classroom *field
-	active, referral                           bool // open for enrollment; referral details required
-	toggle, referralToggle, save, del          widget.Clickable
+	id                                                      int64
+	title, desc, feats, recommended, price, days, classroom *field
+	active, referral                                        bool // open for enrollment; referral details required
+	toggle, referralToggle, save, del                       widget.Clickable
 }
 
 func (m *moreState) init() {
@@ -330,7 +330,9 @@ func (m *moreState) init() {
 	c.title = newField("Title", "", false, key.HintAny)
 	c.desc = newArea("Description", "What students learn")
 	c.feats = newArea("Highlights (one per line)", "Live online classes\nWeekly practice")
-	c.price = newField("Price (in rupees)", "", false, key.HintNumeric)
+	c.recommended = newField("Recommended price (optional)", "Shown crossed out", false, key.HintNumeric)
+	c.recommended.Ed.Filter = "0123456789."
+	c.price = newField("Sell price (in rupees)", "", false, key.HintNumeric)
 	c.price.Ed.Filter = "0123456789."
 	c.days = newField("Default access period (days)", "365", false, key.HintNumeric)
 	c.days.Ed.Filter = "0123456789"
@@ -395,6 +397,8 @@ func (a *App) layoutAdminMore(gtx C) D {
 		}
 	}
 	items := []layout.Widget{
+		vspace(10),
+		func(gtx C) D { return a.appUpdateCard(gtx) },
 		a.groupLabel("SETTINGS"), func(gtx C) D { return a.group(gtx, widgets[:5]) },
 		a.groupLabel("APP"), func(gtx C) D { return a.group(gtx, widgets[5:]) },
 	}
@@ -681,7 +685,12 @@ func (a *App) editCourse(c api.AdminCourse) {
 	if c.ID != 0 {
 		price = strconv.FormatFloat(c.Price, 'f', -1, 64)
 	}
+	recommended := ""
+	if c.RecommendedPrice > 0 {
+		recommended = strconv.FormatFloat(c.RecommendedPrice, 'f', -1, 64)
+	}
 	f.price.Ed.SetText(price)
+	f.recommended.Ed.SetText(recommended)
 	f.days.Ed.SetText(strconv.Itoa(c.DefaultDays))
 	f.classroom.Ed.SetText(c.ClassroomLink)
 	a.admin.sub = moreCourseEdit
@@ -697,17 +706,26 @@ func (a *App) courseEditItems(gtx C) []layout.Widget {
 	}
 	if f.save.Clicked(gtx) {
 		price, perr := strconv.ParseFloat(strings.TrimSpace(f.price.Ed.Text()), 64)
+		recommended, rerr := 0.0, error(nil)
+		if text := strings.TrimSpace(f.recommended.Ed.Text()); text != "" {
+			recommended, rerr = strconv.ParseFloat(text, 64)
+		}
 		days, derr := strconv.Atoi(f.days.Text())
 		switch {
 		case f.title.Text() == "":
 			a.toast("Add a title.", true)
+		case rerr != nil || recommended < 0:
+			a.toast("Enter the recommended price as a number.", true)
 		case perr != nil || price < 0:
-			a.toast("Enter the price as a number.", true)
+			a.toast("Enter the sell price as a number.", true)
+		case recommended > 0 && recommended < price:
+			a.toast("Recommended price must be at least the sell price.", true)
 		case derr != nil || days < 1:
 			a.toast("Enter the access period in days.", true)
 		default:
-			in := api.CourseIn{Title: f.title.Text(), Description: f.desc.Ed.Text(), Features: f.feats.Ed.Text(), Price: price,
-				DefaultDays: days, ClassroomLink: f.classroom.Text(), IsActive: f.active, ReferralRequired: f.referral}
+			in := api.CourseIn{Title: f.title.Text(), Description: f.desc.Ed.Text(), Features: f.feats.Ed.Text(),
+				Price: price, RecommendedPrice: recommended, DefaultDays: days, ClassroomLink: f.classroom.Text(),
+				IsActive: f.active, ReferralRequired: f.referral}
 			id := f.id
 			a.adminDo(func() error { return a.api.SaveCourse(id, in) }, "Course saved.", func() { a.admin.sub = moreCourses })
 		}
@@ -744,7 +762,7 @@ func (a *App) courseEditItems(gtx C) []layout.Widget {
 			)
 		},
 	}
-	for _, fl := range []*field{f.title, f.desc, f.feats, f.price, f.days, f.classroom} {
+	for _, fl := range []*field{f.title, f.desc, f.feats, f.recommended, f.price, f.days, f.classroom} {
 		items = append(items, vspace(12), func(gtx C) D { return a.th.field(gtx, fl) })
 	}
 	items = append(items, vspace(14), func(gtx C) D {

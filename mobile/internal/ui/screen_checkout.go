@@ -154,7 +154,7 @@ func (a *App) checkoutSummary(gtx C, c api.Course) D {
 							layout.Rigid(func(gtx C) D { return a.th.muted(gtx, durationLabel(c.DefaultDays)+" access", 13) }),
 						)
 					}),
-					layout.Rigid(func(gtx C) D { return a.th.money(gtx, c.Price, textOpt{size: 19, weight: font.Black}) }),
+					layout.Rigid(func(gtx C) D { return a.th.priceTag(gtx, c.Price, c.RecommendedPrice, textOpt{size: 19, weight: font.Black}) }),
 				)
 			}),
 			layout.Rigid(func(gtx C) D {
@@ -276,7 +276,7 @@ func (a *App) stepPayCash(gtx C, c api.Course) D {
 			layout.Rigid(func(gtx C) D {
 				return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
 					layout.Flexed(1, func(gtx C) D { return a.th.muted(gtx, "Amount to pay in cash", 14) }),
-					layout.Rigid(func(gtx C) D { return a.th.money(gtx, c.Price, textOpt{size: 28, weight: font.Black}) }),
+					layout.Rigid(func(gtx C) D { return a.th.priceTag(gtx, c.Price, c.RecommendedPrice, textOpt{size: 28, weight: font.Black}) }),
 				)
 			}),
 			layout.Rigid(vspace(16)),
@@ -335,7 +335,7 @@ func (a *App) stepPayUPI(gtx C, c api.Course) D {
 			layout.Rigid(func(gtx C) D {
 				return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
 					layout.Flexed(1, func(gtx C) D { return a.th.muted(gtx, "Amount to pay", 14) }),
-					layout.Rigid(func(gtx C) D { return a.th.money(gtx, c.Price, textOpt{size: 28, weight: font.Black}) }),
+					layout.Rigid(func(gtx C) D { return a.th.priceTag(gtx, c.Price, c.RecommendedPrice, textOpt{size: 28, weight: font.Black}) }),
 				)
 			}),
 		)

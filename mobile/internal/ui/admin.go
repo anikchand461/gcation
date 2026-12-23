@@ -232,7 +232,7 @@ func (a *App) layoutAdmin(gtx C) D {
 				if a.th.Dark {
 					ic = icSun
 				}
-				return a.appBar(gtx, title, s.tab == aOverview, a.barIcon(&s.theme, ic, 0), a.barIcon(&s.refresh, icRefresh, 0))
+				return a.appBar(gtx, title, s.tab == aOverview, a.barLogo(&a.dotBtn, a.dotLogo), a.barIcon(&s.theme, ic, 0), a.barIcon(&s.refresh, icRefresh, 0))
 			}),
 			layout.Flexed(1, func(gtx C) D {
 				if !s.loaded {
@@ -253,7 +253,7 @@ func (a *App) layoutAdmin(gtx C) D {
 			layout.Rigid(func(gtx C) D {
 				items := []navItem{
 					{icHome, "Overview", false}, {icPerson, "Students", false}, {icPay, "Payments", len(s.claims) > 0},
-					{icMegaphone, "Updates", false}, {icSettingsMore, "More", false},
+					{icMegaphone, "Updates", false}, {icSettingsMore, "More", a.hasAppUpdate()},
 				}
 				return a.navBar(gtx, items, int(s.tab), s.nav[:])
 			}),

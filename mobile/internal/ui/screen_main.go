@@ -455,7 +455,7 @@ func (a *App) courseCard(gtx C, c api.Course) D {
 										return D{}
 									}
 									return layout.Flex{Alignment: layout.Baseline}.Layout(gtx,
-										layout.Rigid(func(gtx C) D { return a.th.money(gtx, c.Price, textOpt{size: 20, weight: font.Black}) }),
+										layout.Rigid(func(gtx C) D { return a.th.priceTag(gtx, c.Price, c.RecommendedPrice, textOpt{size: 20, weight: font.Black}) }),
 										layout.Rigid(func(gtx C) D { return a.th.muted(gtx, " / "+durationLabel(c.DefaultDays), 12.5) }),
 									)
 								}),

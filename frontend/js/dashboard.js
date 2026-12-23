@@ -220,10 +220,10 @@ function courseCard(c) {
     meta = `Runs until <b>${fmtDate(a.until)}</b>`;
     actions = '';
   } else if (c.pending_claim) {
-    meta = `<span class="price-tag">${rupees(c.price)}</span> <small class="muted">/ ${durationLabel(c.default_days)}</small>`;
+    meta = `${oldPriceTag(c)}<span class="price-tag">${rupees(c.price)}</span> <small class="muted">/ ${durationLabel(c.default_days)}</small>`;
     actions = `<a class="btn outline sm" href="#/enroll/${c.id}">${icon('hourglass')} View status</a>`;
   } else {
-    meta = `<span class="price-tag">${rupees(c.price)}</span> <small class="muted">/ ${durationLabel(c.default_days)}</small>`;
+    meta = `${oldPriceTag(c)}<span class="price-tag">${rupees(c.price)}</span> <small class="muted">/ ${durationLabel(c.default_days)}</small>`;
     actions = `<a class="btn primary sm" href="#/enroll/${c.id}">${a.status === 'expired' ? 'Renew' : 'Enroll'} ${icon('arrowRight')}</a>`;
   }
   return `<article class="card course-card">
@@ -278,7 +278,7 @@ function viewEnroll(id) {
       <div class="card summary">
         ${courseThumb(c)}
         <div style="flex:1;min-width:0"><h2>${esc(c.title)}</h2><div class="muted small">${durationLabel(c.default_days)} access</div></div>
-        <div class="right"><div class="price-tag">${rupees(c.price)}</div>${statusBadge(c)}</div>
+        <div class="right"><div class="price-tag">${oldPriceTag(c)}${rupees(c.price)}</div>${statusBadge(c)}</div>
       </div>
       ${c.features.length ? `<ul class="mini-features card" style="padding:14px 18px;margin-top:10px">${c.features.map(f => `<li>${icon('check')} ${esc(f)}</li>`).join('')}</ul>` : ''}
       ${c.access.status === 'active' ? `<div class="notice info" style="margin-top:14px">${icon('info')}<div>You already have access until <b>${fmtDate(c.access.until)}</b>. Paying again adds ${durationLabel(c.default_days)} after that date.</div></div>` : ''}

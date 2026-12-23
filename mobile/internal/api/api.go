@@ -280,6 +280,7 @@ type Course struct {
 	Description        string   `json:"description"`
 	Features           []string `json:"features"`
 	Price              float64  `json:"price"`
+	RecommendedPrice   float64  `json:"recommended_price"` // original price shown crossed out; 0 = none
 	DefaultDays        int      `json:"default_days"`
 	ReferralRequired   bool     `json:"referral_required"` // "Referred by" and Referral ID must be given
 	HasThumbnail       bool     `json:"has_thumbnail"`

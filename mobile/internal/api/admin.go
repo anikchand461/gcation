@@ -149,6 +149,7 @@ type AdminCourse struct {
 	Description      string  `json:"description"`
 	Features         string  `json:"features"` // one per line
 	Price            float64 `json:"price"`
+	RecommendedPrice float64 `json:"recommended_price"`
 	DefaultDays      int     `json:"default_days"`
 	ClassroomLink    string  `json:"classroom_link"`
 	IsActive         bool    `json:"is_active"`
@@ -162,6 +163,7 @@ type CourseIn struct {
 	Description      string  `json:"description"`
 	Features         string  `json:"features"`
 	Price            float64 `json:"price"`
+	RecommendedPrice float64 `json:"recommended_price"`
 	DefaultDays      int     `json:"default_days"`
 	ClassroomLink    string  `json:"classroom_link"`
 	IsActive         bool    `json:"is_active"`
@@ -169,7 +171,7 @@ type CourseIn struct {
 }
 
 func (a AdminCourse) In() CourseIn {
-	return CourseIn{a.Title, a.Description, a.Features, a.Price, a.DefaultDays, a.ClassroomLink, a.IsActive, a.ReferralRequired}
+	return CourseIn{a.Title, a.Description, a.Features, a.Price, a.RecommendedPrice, a.DefaultDays, a.ClassroomLink, a.IsActive, a.ReferralRequired}
 }
 
 type AdminMethod struct {

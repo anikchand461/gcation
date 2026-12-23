@@ -224,8 +224,16 @@ class CourseIn(BaseModel):
     title: str = Field(min_length=1, max_length=120)
     description: str = Field(default="", max_length=1000)
     features: str = Field(default="", max_length=1500)  # highlights, one per line
-    price: float = Field(ge=0, le=10_000_000)
+    price: float = Field(ge=0, le=10_000_000)  # the sell price students pay
+    # Optional original price shown crossed out next to the sell price. None (older apps) keeps it.
+    recommended_price: float | None = Field(default=None, ge=0, le=10_000_000)
     default_days: int = Field(ge=1, le=3650)
+
+    @model_validator(mode="after")
+    def recommended_at_least_sell(self):
+        if self.recommended_price and self.recommended_price < self.price:
+            raise ValueError("Recommended price must be at least the sell price.")
+        return self
 
     @field_validator("features")
     @classmethod

@@ -21,8 +21,9 @@ download PDF receipts, change their password, and switch between light and dark 
 
 ## Build
 
-You need Go 1.26+, `gogio` (`go install gioui.org/cmd/gogio@latest`), the Android SDK with the
-NDK, and Java 17+.
+You need Go 1.26+, the Android SDK with the NDK, and Java 17+. `build.sh` uses the bundled
+`gogio` in `tools/gogio` (patched to add the install-updates permission) and compiles the Java
+update installer, so no separate `gogio` install is needed.
 
 ```bash
 ./build.sh                            # build/gcation.apk using the live backend
@@ -33,10 +34,24 @@ adb install -r build/gcation.apk
 The backend address is set at build time with `API`. When running on a computer
 (`go run .`), it can also come from the `GCATION_API` environment variable.
 
+### In-app updates
+
+The app checks the website's `downloads/version.json` for a newer version (Profile → Check
+update). When one is available, Profile offers to download its APK from the G-CATION website
+and hand it to Android's installer. `VERSION` defaults to `1.0.7.12`; bump it for each release:
+
+```bash
+VERSION=1.0.8.13 ./build.sh
+```
+
+Live-backend builds also copy the APK to `frontend/downloads/gcation.apk` and write
+`frontend/downloads/version.json` with the version, size and SHA-256.
+
 ### Signing for the Play Store
 
 `gogio` signs with a debug key by default. For the Play Store, create your own keystore once and
-keep it safe, because every future update must be signed with the same key:
+keep it safe, because every future update must be signed with the same key (including updates
+installed from inside the app):
 
 ```bash
 keytool -genkey -v -keystore gcation.keystore -alias gcation -keyalg RSA -keysize 2048 -validity 10000

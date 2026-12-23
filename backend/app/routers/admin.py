@@ -489,10 +489,10 @@ def courses(db: Connection = Depends(get_db)):
 @router.post("/courses", dependencies=[admin])
 def create_course(body: CourseIn, db: Connection = Depends(get_db)):
     row = db.execute(
-        "INSERT INTO courses (title, description, features, price, default_days, classroom_link, is_active, "
-        "referral_required) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
-        (body.title.strip(), body.description.strip(), body.features, body.price, body.default_days,
-         body.classroom_link, body.is_active, bool(body.referral_required)),
+        "INSERT INTO courses (title, description, features, price, recommended_price, default_days, classroom_link, "
+        "is_active, referral_required) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+        (body.title.strip(), body.description.strip(), body.features, body.price, body.recommended_price or 0,
+         body.default_days, body.classroom_link, body.is_active, bool(body.referral_required)),
     ).fetchone()
     return {"ok": True, "id": row["id"]}
 
@@ -501,10 +501,11 @@ def create_course(body: CourseIn, db: Connection = Depends(get_db)):
 def update_course(course_id: int, body: CourseIn, db: Connection = Depends(get_db)):
     get_course(db, course_id)
     db.execute(
-        "UPDATE courses SET title = %s, description = %s, features = %s, price = %s, default_days = %s, "
+        "UPDATE courses SET title = %s, description = %s, features = %s, price = %s, "
+        "recommended_price = COALESCE(%s, recommended_price), default_days = %s, "
         "classroom_link = %s, is_active = %s, referral_required = COALESCE(%s, referral_required) WHERE id = %s",
-        (body.title.strip(), body.description.strip(), body.features, body.price, body.default_days,
-         body.classroom_link, body.is_active, body.referral_required, course_id),
+        (body.title.strip(), body.description.strip(), body.features, body.price, body.recommended_price,
+         body.default_days, body.classroom_link, body.is_active, body.referral_required, course_id),
     )
     return {"ok": True}
 

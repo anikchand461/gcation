@@ -21,6 +21,9 @@ func Open(url string) error {
 	}
 }
 
+// OpenDot has no installed desktop app to launch here, so it opens web in the browser.
+func OpenDot(web string) error { return Open(web) }
+
 // HandleEvent and MoveToBack only do something on Android.
 func HandleEvent(event.Event) {}
 
