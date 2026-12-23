@@ -14,7 +14,7 @@ if [[ -z "${JAVA_HOME:-}" && -d /opt/homebrew/opt/openjdk@21 ]]; then
   export JAVA_HOME=/opt/homebrew/opt/openjdk@21
 fi
 
-VERSION="${VERSION:-1.0.8.13}"
+VERSION="${VERSION:-1.0.9.14}"
 ARCH="${ARCH:-arm64,arm}"
 LDFLAGS="-X gcation/mobile/internal/update.Version=$VERSION"
 if [[ -n "${API:-}" ]]; then

@@ -102,12 +102,13 @@ func (a *App) subBar(gtx C, back *widget.Clickable, title string) D {
 
 type navItem struct {
 	ic    *widget.Icon
+	img   paint.ImageOp
 	label string
 	dot   bool
 }
 
 // navBar is the Material-style bottom bar: a tinted pill behind the active icon, label below.
-func (a *App) navBar(gtx C, items []navItem, active int, clicks []widget.Clickable) D {
+func (a *App) navBar(gtx C, items []navItem, active int, clicks []*widget.Clickable) D {
 	return withBackground(gtx, func(gtx C, size image.Point) {
 		paint.FillShape(gtx.Ops, a.th.P.Nav, rrect(gtx, size, 0).Op(gtx.Ops))
 		paint.FillShape(gtx.Ops, a.th.P.Line, rrect(gtx, image.Pt(size.X, gtx.Dp(1)), 0).Op(gtx.Ops))
@@ -132,7 +133,14 @@ func (a *App) navBar(gtx C, items []navItem, active int, clicks []widget.Clickab
 									if on {
 										fg = a.th.P.Accent
 									}
-									layout.Center.Layout(gtx, func(gtx C) D { return iconSized(gtx, it.ic, 23, fg) })
+									if it.img.Size() != (image.Point{}) {
+										sz := gtx.Dp(26)
+										layout.Center.Layout(gtx, func(gtx C) D {
+											return imageBox(gtx, it.img, image.Pt(sz, sz), 7)
+										})
+									} else if it.ic != nil {
+										layout.Center.Layout(gtx, func(gtx C) D { return iconSized(gtx, it.ic, 23, fg) })
+									}
 									if it.dot && !on {
 										d := gtx.Dp(9)
 										st := pushOffset(gtx, image.Pt(w/2+gtx.Dp(7), gtx.Dp(3)))

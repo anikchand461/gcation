@@ -170,7 +170,7 @@ func (a *App) layoutManagement(gtx C) D {
 				if m.me != nil {
 					unread = m.me.Unread
 				}
-				return a.appBar(gtx, title, m.tab == mgmtHome, a.barLogo(&a.dotBtn, a.dotLogo), a.barIcon(&m.theme, themeIcon(a.th.Dark), 0), a.barIcon(&m.bell, icBell, unread))
+				return a.appBar(gtx, title, m.tab == mgmtHome, a.barUpdateButton(), a.barIcon(&m.theme, themeIcon(a.th.Dark), 0), a.barIcon(&m.bell, icBell, unread))
 			}),
 			layout.Flexed(1, func(gtx C) D {
 				if m.me == nil {
@@ -192,11 +192,23 @@ func (a *App) layoutManagement(gtx C) D {
 			}),
 			layout.Rigid(func(gtx C) D {
 				unread := m.me != nil && m.me.Unread > 0
-				items := []navItem{{icHome, "Home", false}, {icSchool, "Courses", false}, {icMegaphone, "Updates", unread}, {icPerson, "Profile", a.hasAppUpdate()}}
-				if m.me != nil && m.me.Manager.CanPostUpdates {
-					items = append(items, navItem{icSend, "Post", false})
+				items := []navItem{
+					{ic: icHome, label: "Home"},
+					{ic: icSchool, label: "Courses"},
+					{img: a.dotLogo, label: "dot!"},
+					{ic: icMegaphone, label: "Updates", dot: unread},
+					{ic: icPerson, label: "Profile", dot: a.hasAppUpdate()},
 				}
-				return a.navBar(gtx, items, int(m.tab), m.nav[:len(items)])
+				clicks := []*widget.Clickable{&m.nav[0], &m.nav[1], &a.dotBtn, &m.nav[2], &m.nav[3]}
+				if m.me != nil && m.me.Manager.CanPostUpdates {
+					items = append(items, navItem{ic: icSend, label: "Post"})
+					clicks = append(clicks, &m.nav[4])
+				}
+				active := int(m.tab)
+				if m.tab >= mgmtUpdates {
+					active++
+				}
+				return a.navBar(gtx, items, active, clicks)
 			}),
 		)
 	})

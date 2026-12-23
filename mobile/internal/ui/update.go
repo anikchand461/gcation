@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"image"
 	"strings"
 	"time"
 
@@ -41,6 +42,50 @@ func (a *App) initUpdate() {
 }
 
 func (a *App) hasAppUpdate() bool { return a.appUpdate.hasUpdate }
+
+// onTopUpdateTap handles taps on the top-bar update icon: checks for updates,
+// or downloads and installs when an update is already available.
+func (a *App) onTopUpdateTap() {
+	st := &a.appUpdate
+	switch {
+	case st.checking:
+		a.toast("Checking for updates…", false)
+	case st.downloading:
+		a.toast(fmt.Sprintf("Downloading update… %d%%", int(st.progress*100)), false)
+	case st.installing:
+		a.toast("Opening installer…", false)
+	case st.hasUpdate:
+		a.installUpdate()
+	default:
+		a.checkForUpdates(true)
+	}
+}
+
+// barUpdateButton renders the two-rounded-arrows update icon in the top bar.
+func (a *App) barUpdateButton() layout.FlexChild {
+	st := &a.appUpdate
+	return layout.Rigid(func(gtx C) D {
+		return a.topUpdateBtn.Layout(gtx, func(gtx C) D {
+			s := gtx.Dp(44)
+			gtx.Constraints = layout.Exact(image.Pt(s, s))
+			if a.topUpdateBtn.Pressed() {
+				fillRound(gtx, image.Pt(s, s), 22, a.th.P.Lav)
+			}
+			c := a.th.P.Ink2
+			if st.checking || st.downloading || st.installing || st.hasUpdate {
+				c = a.th.P.Accent
+			}
+			layout.Center.Layout(gtx, func(gtx C) D { return iconSized(gtx, icRefresh, 24, c) })
+			if st.hasUpdate {
+				d := gtx.Dp(9)
+				st := pushOffset(gtx, image.Pt(s-d-gtx.Dp(7), gtx.Dp(7)))
+				fillRound(gtx, image.Pt(d, d), 5, rgb(0xe5484d))
+				st.Pop()
+			}
+			return D{Size: image.Pt(s, s)}
+		})
+	})
+}
 
 // maybeCheckUpdate checks the website once when someone opens the app, then
 // automatically every three days while the app stays open. Automatic checks

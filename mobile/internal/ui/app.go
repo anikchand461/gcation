@@ -113,6 +113,7 @@ type App struct {
 	appUpdate     appUpdateState
 	updateCheck   widget.Clickable
 	updateInstall widget.Clickable
+	topUpdateBtn  widget.Clickable
 
 	nav      [4]widget.Clickable
 	themeBtn widget.Clickable
@@ -450,6 +451,9 @@ func (a *App) Layout(gtx C) D {
 	if a.dotBtn.Clicked(gtx) {
 		a.openDot()
 	}
+	if a.topUpdateBtn.Clicked(gtx) {
+		a.onTopUpdateTap()
+	}
 
 	paint.Fill(gtx.Ops, a.th.P.Bg)
 	if a.screen == scrMain && a.admin == nil && a.me != nil {
@@ -672,7 +676,7 @@ func (a *App) layoutMain(gtx C) D {
 					n = a.me.Unread
 				}
 				title := [...]string{"", "Courses", "Updates", "Profile"}[a.tab]
-				return a.appBar(gtx, title, a.tab == tabHome, a.barLogo(&a.dotBtn, a.dotLogo), a.barIcon(&a.themeBtn, ic, 0), a.barIcon(&a.bellBtn, icBell, n))
+				return a.appBar(gtx, title, a.tab == tabHome, a.barUpdateButton(), a.barIcon(&a.themeBtn, ic, 0), a.barIcon(&a.bellBtn, icBell, n))
 			}),
 			layout.Flexed(1, func(gtx C) D {
 				if a.me == nil {
@@ -690,8 +694,19 @@ func (a *App) layoutMain(gtx C) D {
 			}),
 			layout.Rigid(func(gtx C) D {
 				unread := a.me != nil && a.me.Unread > 0
-				items := []navItem{{icHome, "Home", false}, {icSchool, "Courses", false}, {icMegaphone, "Updates", unread}, {icPerson, "Profile", a.hasAppUpdate()}}
-				return a.navBar(gtx, items, int(a.tab), a.nav[:])
+				items := []navItem{
+					{ic: icHome, label: "Home"},
+					{ic: icSchool, label: "Courses"},
+					{img: a.dotLogo, label: "dot!"},
+					{ic: icMegaphone, label: "Updates", dot: unread},
+					{ic: icPerson, label: "Profile", dot: a.hasAppUpdate()},
+				}
+				clicks := []*widget.Clickable{&a.nav[0], &a.nav[1], &a.dotBtn, &a.nav[2], &a.nav[3]}
+				active := int(a.tab)
+				if a.tab >= tabUpdates {
+					active++
+				}
+				return a.navBar(gtx, items, active, clicks)
 			}),
 		)
 	})

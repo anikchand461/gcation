@@ -67,8 +67,8 @@ type Theme struct {
 
 func NewTheme(dark bool) *Theme {
 	m := material.NewTheme()
-	// Inter (with ₹ in every weight), then the Go fonts; the phone's system fonts still
-	// cover anything else, such as Indian scripts in names.
+	// Inter (with ₹ in every weight), Noto Sans Bengali for Bengali/Assamese text,
+// Noto Color Emoji for emoji, then the Go fonts.
 	m.Shaper = text.NewShaper(text.WithCollection(fontCollection()))
 	m.Face = appTypeface
 	t := &Theme{M: m}

@@ -56,3 +56,30 @@ func TestInterCoversTextAndRupee(t *testing.T) {
 		}
 	}
 }
+
+func TestBengaliFont(t *testing.T) {
+	collection := fontCollection()
+	shaper := text.NewShaper(text.NoSystemFonts(), text.WithCollection(collection))
+	sample := "আমরা যে Quiz Contest-এর কথা বলেছিলাম"
+	shaper.LayoutString(text.Parameters{Font: font.Font{Typeface: appTypeface}, PxPerEm: fixed.I(24)}, sample)
+	bengali := false
+	for {
+		g, ok := shaper.NextGlyph()
+		if !ok {
+			break
+		}
+		faceIdx := int(uint64(g.ID) >> 48)
+		if faceIdx >= len(collection) {
+			t.Fatalf("glyph face %d out of range", faceIdx)
+		}
+		if collection[faceIdx].Font.Typeface == bengaliTypeface {
+			bengali = true
+			if g.ID&0xffffffff == 0 {
+				t.Fatalf("Bengali rune shaped to missing glyph (.notdef)")
+			}
+		}
+	}
+	if !bengali {
+		t.Fatalf("%q: no glyph came from %q", sample, bengaliTypeface)
+	}
+}

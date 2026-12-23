@@ -71,6 +71,7 @@ SHOTS_DIR=/tmp/shots go test ./internal/ui/    # also saves PNG screenshots
 
 ## Licences
 
-The app uses the Inter font (`internal/ui/assets/fonts/OFL.txt`) and Noto Color Emoji
-(`internal/ui/assets/fonts/NotoColorEmoji-OFL.txt`), both licensed under the SIL Open Font
+The app uses the Inter font (`internal/ui/assets/fonts/OFL.txt`), Noto Sans Bengali
+(`internal/ui/assets/fonts/NotoSansBengali-OFL.txt`) and Noto Color Emoji
+(`internal/ui/assets/fonts/NotoColorEmoji-OFL.txt`), all licensed under the SIL Open Font
 License.

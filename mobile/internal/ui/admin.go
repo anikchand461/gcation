@@ -252,10 +252,11 @@ func (a *App) layoutAdmin(gtx C) D {
 			}),
 			layout.Rigid(func(gtx C) D {
 				items := []navItem{
-					{icHome, "Overview", false}, {icPerson, "Students", false}, {icPay, "Payments", len(s.claims) > 0},
-					{icMegaphone, "Updates", false}, {icSettingsMore, "More", a.hasAppUpdate()},
+					{ic: icHome, label: "Overview"}, {ic: icPerson, label: "Students"}, {ic: icPay, label: "Payments", dot: len(s.claims) > 0},
+					{ic: icMegaphone, label: "Updates"}, {ic: icSettingsMore, label: "More", dot: a.hasAppUpdate()},
 				}
-				return a.navBar(gtx, items, int(s.tab), s.nav[:])
+				clicks := []*widget.Clickable{&s.nav[0], &s.nav[1], &s.nav[2], &s.nav[3], &s.nav[4]}
+				return a.navBar(gtx, items, int(s.tab), clicks)
 			}),
 		)
 	})

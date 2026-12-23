@@ -20,7 +20,7 @@ import (
 
 // Version is this build's version. Release builds set it with
 // -ldflags "-X gcation/mobile/internal/update.Version=$VERSION" (see build.sh).
-var Version = "1.0.8.13"
+var Version = "1.0.9.14"
 
 // Release is the newest app published on the website (downloads/version.json).
 type Release struct {
