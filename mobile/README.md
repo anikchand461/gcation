@@ -36,9 +36,11 @@ The backend address is set at build time with `API`. When running on a computer
 
 ### In-app updates
 
-The app checks the website's `downloads/version.json` for a newer version (Profile → Check
-update). When one is available, Profile offers to download its APK from the G-CATION website
-and hand it to Android's installer. `VERSION` defaults to `1.0.7.12`; bump it for each release:
+The app checks the website's `downloads/version.json` for a newer version once when the app
+opens, again automatically every 3 days while it stays open, and whenever someone taps **Check
+update** on Profile. When one is available, Profile offers to download its APK from the G-CATION
+website and hand it to Android's installer. `VERSION` defaults to `1.0.7.12`; bump it for each
+release:
 
 ```bash
 VERSION=1.0.8.13 ./build.sh

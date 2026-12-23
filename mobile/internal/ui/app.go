@@ -459,7 +459,7 @@ func (a *App) Layout(gtx C) D {
 		gtx.Execute(op.InvalidateCmd{At: a.lastPoll.Add(time.Minute + time.Second)})
 	}
 	if a.screen == scrMain && (a.me != nil || a.mgmt != nil || a.admin != nil) {
-		a.maybeCheckUpdate()
+		a.maybeCheckUpdate(gtx)
 	}
 
 	switch a.screen {

@@ -9,11 +9,12 @@ import (
 
 	"gioui.org/font"
 	"gioui.org/layout"
+	"gioui.org/op"
 
 	"gcation/mobile/internal/update"
 )
 
-const updateCheckEvery = 6 * time.Hour
+const updateCheckEvery = 72 * time.Hour
 
 // appUpdateState is the app's update check and install flow, shown on Profile.
 type appUpdateState struct {
@@ -41,17 +42,20 @@ func (a *App) initUpdate() {
 
 func (a *App) hasAppUpdate() bool { return a.appUpdate.hasUpdate }
 
-// maybeCheckUpdate checks the website automatically about every six hours
-// while someone is signed in.
-func (a *App) maybeCheckUpdate() {
+// maybeCheckUpdate checks the website once when someone opens the app, then
+// automatically every three days while the app stays open. Automatic checks
+// do not repeat when the app is only brought back from the background.
+func (a *App) maybeCheckUpdate(gtx C) {
 	st := &a.appUpdate
 	if a.win == nil || st.checking || st.downloading || st.installing {
 		return
 	}
-	if !st.lastCheck.IsZero() && time.Since(st.lastCheck) < updateCheckEvery {
+	now := time.Now()
+	if st.lastCheck.IsZero() || now.Sub(st.lastCheck) >= updateCheckEvery {
+		a.checkForUpdates(false)
 		return
 	}
-	a.checkForUpdates(false)
+	gtx.Execute(op.InvalidateCmd{At: st.lastCheck.Add(updateCheckEvery)})
 }
 
 // checkForUpdates asks the website's downloads/version.json whether a newer
